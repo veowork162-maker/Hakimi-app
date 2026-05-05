@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>सफ़र साथी – Kukshi</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Hind:wght@400;500;600&display=swap');
+
+  :root {
+    --saffron: #FF6B00;
+    --dark-saffron: #E05A00;
+    --deep: #1A0A00;
+    --card: #FFF8F2;
+    --green: #1DB954;
+    --red: #E03B3B;
+    --muted: #8A7060;
+    --border: #F0DDD0;
+    --bg: #FFF3EA;
+    --shadow: 0 4px 24px rgba(255,107,0,0.10);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Hind', sans-serif; background: var(--bg); color: var(--deep); min-height: 100vh; }
+
+  /* ── DISCLAIMER MODAL ── */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 999; display: flex; align-items: flex-end; justify-content: center; padding: 0; }
+  .modal-box { background: #fff; border-radius: 24px 24px 0 0; padding: 28px 20px 32px; width: 100%; max-width: 520px; animation: slideUp 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+  @keyframes slideUp { from { transform:translateY(100%); opacity:0; } to { transform:translateY(0); opacity:1; } }
+  .modal-box h2 { font-family: 'Baloo 2', cursive; font-size: 20px; font-weight: 800; color: var(--saffron); margin-bottom: 12px; }
+  .modal-box p { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 14px; }
+  .modal-box ul { padding-left: 18px; margin-bottom: 20px; }
+  .modal-box ul li { font-size: 13px; color: var(--deep); line-height: 2; }
+  .modal-agree { width: 100%; background: var(--saffron); color: #fff; border: none; border-radius: 14px; padding: 15px; font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 16px; cursor: pointer; }
+
+  /* ── HEADER ── */
+  header { background: linear-gradient(135deg, #FF6B00 0%, #FF8C00 100%); padding: 14px 16px 12px; position: sticky; top: 0; z-index: 100; box-shadow: 0 3px 16px rgba(255,107,0,0.35); }
+  .logo { font-family: 'Baloo 2', cursive; font-size: 20px; font-weight: 800; color: #fff; line-height: 1.1; }
+  .logo-sub { font-size: 12px; color: #fff; font-weight: 700; margin-top: 2px; letter-spacing: 1px; text-transform: uppercase; }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; }
+  .logo-dev {
+    font-family: 'Baloo 2', cursive;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    text-align: right;
+    line-height: 1.5;
+    background: rgba(0,0,0,0.2);
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+
+  /* ── TABS ── */
+  .tabs { display: flex; background: #fff; border-bottom: 2px solid var(--border); position: sticky; top: 68px; z-index: 99; overflow-x: auto; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex-shrink: 0; padding: 12px 14px; text-align: center; font-family: 'Baloo 2', cursive; font-weight: 700; font-size: 13px; cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .tab.active { color: var(--saffron); border-bottom-color: var(--saffron); }
+
+  /* ── SECTIONS ── */
+  .section { display: none; padding: 14px 14px 80px; }
+  .section.active { display: block; }
+
+  /* ── SEARCH BAR ── */
+  .search-wrap { position: relative; margin-bottom: 10px; }
+  .search-wrap input { width: 100%; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 14px 11px 40px; font-family: 'Hind', sans-serif; font-size: 14px; background: #fff; outline: none; transition: border-color 0.2s; }
+  .search-wrap input:focus { border-color: var(--saffron); }
+  .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 16px; pointer-events: none; }
+
+  /* ── FILTER CHIPS ── */
+  .filter-row { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px; }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .chip { background: #fff; border: 1.5px solid var(--border); border-radius: 20px; padding: 5px 14px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; color: var(--muted); transition: all 0.2s; }
+  .chip.active { background: var(--saffron); border-color: var(--saffron); color: #fff; }
+  .chip.offer-chip.active { background: #1DB954; border-color: #1DB954; color: #fff; }
+  .chip.need-chip.active { background: #E03B3B; border-color: #E03B3B; color: #fff; }
+
+  /* ── SECTION HEAD ── */
+  .sec-head { font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 16px; color: var(--deep); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .badge { background: var(--saffron); color: #fff; border-radius: 20px; padding: 1px 9px; font-size: 12px; font-weight: 700; }
+
+  /* ── RIDE CARD ── */
+  .ride-card { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); border: 1px solid var(--border); animation: fadeUp 0.3s ease; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+  .card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--saffron); display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 18px; color: #fff; flex-shrink: 0; }
+  .avatar.need { background: #4A90D9; }
+  .card-name { font-family: 'Baloo 2', cursive; font-weight: 700; font-size: 16px; }
+  .card-meta { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  .route { margin-bottom: 10px; }
+  .route-row { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--saffron); flex-shrink: 0; }
+  .dot.to { background: var(--green); }
+  .route-line { width: 2px; height: 14px; background: var(--border); margin-left: 4px; margin-bottom: 2px; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .tag { background: #FFF0E5; color: var(--saffron); border-radius: 20px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+  .tag.g { background: #E8FFF0; color: var(--green); }
+  .tag.r { background: #FFEDED; color: var(--red); }
+  .tag.b { background: #E8F0FF; color: #4A90D9; }
+
+  .note-box { font-size: 13px; color: var(--muted); margin-bottom: 10px; padding: 8px 10px; background: #FFF8F2; border-radius: 8px; border-left: 3px solid var(--border); }
+
+  .wa-btn { width: 100%; background: #25D366; color: #fff; border: none; border-radius: 10px; padding: 11px; font-family: 'Baloo 2', cursive; font-weight: 700; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 0.2s; margin-bottom: 6px; }
+  .wa-btn:hover { opacity: 0.9; }
+  .wa-btn.full { background: #bbb; cursor: default; }
+
+  .seats-toggle-btn { width: 100%; margin-bottom: 6px; padding: 9px; border-radius: 10px; font-family: 'Baloo 2', cursive; font-weight: 700; font-size: 13px; cursor: pointer; }
+  .seats-full-btn { background: #FFF0E5; color: var(--saffron); border: 1.5px solid var(--saffron); }
+  .seats-open { background: #E8FFF0; color: var(--green); border: 1.5px solid var(--green); }
+
+  .action-row { display: flex; gap: 6px; margin-top: 4px; }
+  .share-btn { flex: 1; padding: 9px; border-radius: 10px; border: 1.5px solid #4A90D9; background: #E8F0FF; color: #4A90D9; font-family: 'Baloo 2', cursive; font-weight: 700; font-size: 13px; cursor: pointer; }
+  .delete-btn-sm { flex: 1; padding: 9px; border-radius: 10px; border: 1.5px solid #FFD0D0; background: #FFF5F5; color: var(--red); font-family: 'Baloo 2', cursive; font-weight: 700; font-size: 13px; cursor: pointer; }
+
+  /* ── FORM ── */
+  .form-card { background: #fff; border-radius: 18px; padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .form-title { font-family: 'Baloo 2', cursive; font-size: 20px; font-weight: 800; color: var(--saffron); margin-bottom: 18px; text-align: center; }
+
+  .role-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
+  .role-btn { flex: 1; padding: 11px; border-radius: 10px; border: 2px solid var(--border); font-family: 'Baloo 2', cursive; font-weight: 700; font-size: 14px; cursor: pointer; background: #fff; color: var(--muted); transition: all 0.2s; text-align: center; }
+  .role-btn.offer-active { border-color: #1DB954; color: #fff; background: #1DB954; }
+  .role-btn.need-active { border-color: #E03B3B; color: #fff; background: #E03B3B; }
+
+  .fg { margin-bottom: 14px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  input, select, textarea { width: 100%; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 12px; font-family: 'Hind', sans-serif; font-size: 15px; background: var(--card); color: var(--deep); outline: none; transition: border-color 0.2s; }
+  input:focus, select:focus, textarea:focus { border-color: var(--saffron); }
+  textarea { resize: none; height: 70px; }
+
+  .checkbox-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .cb-label { display: flex; align-items: center; gap: 6px; background: #FFF0E5; border: 1.5px solid var(--border); border-radius: 20px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .cb-label input { display: none; }
+  .cb-label.selected { background: var(--saffron); color: #fff; border-color: var(--saffron); }
+
+  .submit-btn { width: 100%; background: var(--saffron); color: #fff; border: none; border-radius: 12px; padding: 15px; font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 17px; cursor: pointer; margin-top: 6px; transition: all 0.2s; }
+  .submit-btn:hover { background: var(--dark-saffron); }
+  .submit-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+  /* ── FAQ ── */
+  .faq-item { background: #fff; border-radius: 14px; margin-bottom: 10px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 2px 8px rgba(255,107,0,0.06); }
+  .faq-q { padding: 15px 16px; font-family: 'Baloo 2', cursive; font-weight: 700; font-size: 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; color: var(--deep); }
+  .faq-q .arrow { font-size: 12px; color: var(--muted); transition: transform 0.3s; }
+  .faq-q.open .arrow { transform: rotate(180deg); }
+  .faq-a { display: none; padding: 0 16px 15px; font-size: 14px; color: var(--muted); line-height: 1.7; border-top: 1px solid var(--border); padding-top: 12px; }
+  .faq-a.open { display: block; }
+
+  .info-banner { background: linear-gradient(135deg, #FF6B00, #FF8C00); border-radius: 16px; padding: 18px; margin-bottom: 16px; color: #fff; }
+  .info-banner h3 { font-family: 'Baloo 2', cursive; font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+  .info-banner p { font-size: 13px; opacity: 0.9; line-height: 1.6; }
+
+  /* ── LOADING / EMPTY ── */
+  .loading { text-align: center; padding: 40px 20px; }
+  .spinner { width: 36px; height: 36px; border: 4px solid var(--border); border-top-color: var(--saffron); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-family: 'Baloo 2', cursive; font-weight: 600; color: var(--muted); }
+  .empty { text-align: center; padding: 40px 20px; }
+  .empty-icon { font-size: 48px; margin-bottom: 10px; }
+  .empty-text { font-family: 'Baloo 2', cursive; font-weight: 600; font-size: 16px; color: var(--muted); }
+
+  /* ── TOAST ── */
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--green); color: #fff; padding: 12px 24px; border-radius: 40px; font-family: 'Baloo 2', cursive; font-weight: 700; font-size: 14px; pointer-events: none; transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1); z-index: 999; white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,0.2); max-width: 90vw; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── REFRESH BTN ── */
+  .refresh-btn { background: #fff; border: 1.5px solid var(--border); border-radius: 10px; padding: 6px 14px; font-family: 'Baloo 2', cursive; font-weight: 600; font-size: 13px; cursor: pointer; color: var(--muted); transition: all 0.2s; margin-left: auto; }
+  .refresh-btn:hover { border-color: var(--saffron); color: var(--saffron); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════ -->
+<!-- DISCLAIMER MODAL — sirf pehli baar -->
+<!-- ══════════════════════════════════════ -->
+<div class="modal-overlay" id="disclaimerModal" style="display:none;">
+  <div class="modal-box">
+    <h2>🙏 सफ़र साथी में आपका स्वागत है!</h2>
+    <p>Kukshi का अपना ride sharing platform। उपयोग से पहले कृपया यह पढ़ें:</p>
+    <ul>
+      <li>यह app किसी कंपनी या सरकार द्वारा नहीं चलाई जाती</li>
+      <li>सफ़र की पूरी जिम्मेदारी Driver और Rider की खुद की है</li>
+      <li>सफ़र से पहले एक-दूसरे की पहचान ज़रूर verify करें</li>
+      <li>किसी भी विवाद में app या developer जिम्मेदार नहीं होगा</li>
+      <li>सही phone number दें ताकि लोग contact कर सकें</li>
+    </ul>
+    <button class="modal-agree" onclick="agreeDisclaimer()">✅ समझ गया, आगे बढ़ें</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- HEADER -->
+<!-- ══════════════════════════════════════ -->
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="logo">🚗 सफ़र साथी — Kukshi</div>
+      <div class="logo-sub">Kukshi Ride Sharing</div>
+    </div>
+    <div class="logo-dev">Developed by<br>B.MOHIB</div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════ -->
+<!-- TABS -->
+<!-- ══════════════════════════════════════ -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('rides')">🔍 Rides देखो</div>
+  <div class="tab" onclick="switchTab('add')">➕ Ride Post करो</div>
+  <div class="tab" onclick="switchTab('faq')">❓ FAQ</div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- TAB: RIDES -->
+<!-- ══════════════════════════════════════ -->
+<div class="section active" id="tab-rides">
+
+  <!-- Search Bar -->
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="नाम, शहर से search करो..." oninput="renderRides()">
+  </div>
+
+  <!-- Filter Chips -->
+  <div class="filter-row">
+    <div class="chip active" onclick="setFilter('all',this)">सभी</div>
+    <div class="chip offer-chip" onclick="setFilter('offer',this)">🚗 सीट दे रहे हैं</div>
+    <div class="chip need-chip" onclick="setFilter('need',this)">🙋 सीट चाहिए</div>
+    <div class="chip" onclick="setFilter('today',this)">📅 आज</div>
+  </div>
+
+  <div class="sec-head">
+    Rides <span class="badge" id="rideCount">...</span>
+    <button class="refresh-btn" onclick="loadRides()">🔄 Refresh</button>
+  </div>
+
+  <div id="ridesList">
+    <div class="loading"><div class="spinner"></div><div class="loading-text">Rides load हो रही हैं...</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- TAB: ADD RIDE -->
+<!-- ══════════════════════════════════════ -->
+<div class="section" id="tab-add">
+  <div class="form-card">
+    <div class="form-title">🚀 Ride Post करो</div>
+
+    <div class="role-toggle">
+      <div class="role-btn offer-active" id="ro" onclick="setRole('offer')">🚗 सीट दे रहा हूँ</div>
+      <div class="role-btn" id="rn" onclick="setRole('need')">🙋 सीट चाहिए</div>
+    </div>
+
+    <div class="fg"><label>👤 आपका नाम *</label><input id="fName" type="text" placeholder="जैसे: रहीम भाई"></div>
+    <div class="fg"><label>📱 WhatsApp नंबर * (10 अंक)</label><input id="fPhone" type="tel" placeholder="9876543210" maxlength="10"></div>
+
+    <div class="fg"><label>📍 कहाँ से (From) *</label>
+      <select id="fFrom" onchange="toggleCustom('fFrom','fFromCustom')">
+        <option value="">-- चुनो --</option>
+        <option value="Kukshi">Kukshi</option>
+        <option value="Kukshi - Bus Stand">Kukshi - Bus Stand</option>
+        <option value="Kukshi - Hospital Chowk">Kukshi - Hospital Chowk</option>
+        <option value="__other__">🖊️ कोई और जगह...</option>
+      </select>
+      <input type="text" id="fFromCustom" placeholder="जगह का नाम लिखो..." style="display:none;margin-top:8px;">
+    </div>
+
+    <div class="fg"><label>📌 कहाँ तक (To) *</label>
+      <select id="fTo" onchange="toggleCustom('fTo','fToCustom')">
+        <option value="">-- चुनो --</option>
+        <option value="Indore">Indore</option>
+        <option value="Ratlam">Ratlam</option>
+        <option value="Dhar">Dhar</option>
+        <option value="Sagwara">Sagwara</option>
+        <option value="Manawar">Manawar</option>
+        <option value="Badnawar">Badnawar</option>
+        <option value="Bhopal">Bhopal</option>
+        <option value="Ujjain">Ujjain</option>
+        <option value="__other__">🖊️ कोई और जगह...</option>
+      </select>
+      <input type="text" id="fToCustom" placeholder="जगह का नाम लिखो..." style="display:none;margin-top:8px;">
+    </div>
+
+    <div class="fg"><label>📅 तारीख़ *</label><input id="fDate" type="date"></div>
+    <div class="fg"><label>🕐 रवाना होने का समय *</label><input id="fTime" type="time"></div>
+
+    <div class="fg" id="seatsGroup"><label>💺 कितनी सीट ख़ाली हैं?</label>
+      <select id="fSeats">
+        <option value="1">1 सीट</option>
+        <option value="2">2 सीट</option>
+        <option value="3">3 सीट</option>
+        <option value="4">4 सीट</option>
+      </select>
+    </div>
+
+    <div class="fg">
+      <label>⚙️ सुविधाएं (जो लागू हो चुनो)</label>
+      <div class="checkbox-group">
+        <label class="cb-label"><input type="checkbox" value="AC गाड़ी"> ❄️ AC गाड़ी</label>
+        <label class="cb-label"><input type="checkbox" value="Ladies Only"> 👩 Ladies Only</label>
+        <label class="cb-label"><input type="checkbox" value="Petrol Half-Half"> ⛽ Petrol Half-Half</label>
+        <label class="cb-label"><input type="checkbox" value="फ्री सवारी"> 🎁 फ्री सवारी</label>
+        <label class="cb-label"><input type="checkbox" value="सुबह जल्दी"> 🌅 सुबह जल्दी</label>
+        <label class="cb-label"><input type="checkbox" value="रात की सवारी"> 🌙 रात की सवारी</label>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" onclick="submitRide()">✅ Post करो</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- TAB: FAQ -->
+<!-- ══════════════════════════════════════ -->
+<div class="section" id="tab-faq">
+
+  <div class="info-banner">
+    <h3>🚗 सफ़र साथी क्या है?</h3>
+    <p>Kukshi का अपना ride sharing platform। यहाँ Driver और Rider एक-दूसरे से मिल सकते हैं — पैसे बचाओ, साथ जाओ!</p>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">🙋 App कैसे use करें? <span class="arrow">▼</span></div>
+    <div class="faq-a">
+      <strong>Rides देखना:</strong> Home पर सभी available rides दिखती हैं।<br><br>
+      <strong>Ride Post करना:</strong> "Ride Post करो" tab में जाओ → Driver हो या Rider चुनो → details भरो → Post करो।<br><br>
+      <strong>Contact करना:</strong> किसी भी ride पर "WhatsApp पर Contact करो" दबाओ।
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">🚗 Driver और Rider में क्या फर्क है? <span class="arrow">▼</span></div>
+    <div class="faq-a">
+      <strong>Driver:</strong> जिसके पास गाड़ी है और वो seat दे सकता है।<br><br>
+      <strong>Rider:</strong> जिसे किसी की गाड़ी में जाना है — उसे seat चाहिए।<br><br>
+      दोनों एक-दूसरे को देख सकते हैं और WhatsApp से contact कर सकते हैं।
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">🗑️ Ride delete कैसे करें? <span class="arrow">▼</span></div>
+    <div class="faq-a">
+      हर ride card पर नीचे "🗑️ Delete Ride" button है।<br><br>
+      Delete करने के लिए अपना <strong>WhatsApp नंबर</strong> डालो जो post करते वक्त दिया था।<br><br>
+      Admin भी delete कर सकते हैं।
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">🚫 Seats Full कैसे करें? <span class="arrow">▼</span></div>
+    <div class="faq-a">
+      Driver की ride पर "🚫 Seats Full करो" button दबाओ।<br><br>
+      अपना WhatsApp नंबर verify करो → Seats Full हो जाएगी।<br><br>
+      बाद में "✅ Seats खोलो" से वापस open भी कर सकते हो।
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">📅 पुरानी rides कब हटती हैं? <span class="arrow">▼</span></div>
+    <div class="faq-a">
+      जिस ride की date निकल जाती है, वो automatically app में नहीं दिखती।<br><br>
+      Google Sheet से रात 12 बजे auto delete होती हैं (अगर trigger set हो)।
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">🔍 Search कैसे करें? <span class="arrow">▼</span></div>
+    <div class="faq-a">
+      Home page पर ऊपर search bar है।<br><br>
+      नाम, शहर, या कोई भी word लिखो — matching rides दिखेंगी।<br><br>
+      Filter chips से Driver/Rider या आज की rides भी filter कर सकते हो।
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">📤 Ride share कैसे करें? <span class="arrow">▼</span></div>
+    <div class="faq-a">
+      हर ride पर "📤 Share" button है।<br><br>
+      दबाने पर WhatsApp ya अन्य app से ride की details share हो जाएगी।
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">⚠️ Safety के बारे में क्या ध्यान रखें? <span class="arrow">▼</span></div>
+    <div class="faq-a">
+      • सफ़र से पहले person को verify करें<br>
+      • अनजान इंसान के साथ सफ़र में सावधानी रखें<br>
+      • Ladies को trusted person के साथ ही जाना चाहिए<br>
+      • पैसों का लेन-देन पहले तय कर लें<br>
+      • यह app community के लिए है — सुरक्षित उपयोग करें
+    </div>
+  </div>
+
+  <div style="text-align:center; padding:20px; color:var(--muted); font-size:13px; line-height:1.8;">
+    🚗 सफ़र साथी — Kukshi<br>
+    <strong style="color:var(--saffron);">Developed by B.MOHIB</strong><br>
+    <small>Community के लिए, Community के द्वारा</small>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx1BmsLIAXbTmUbeVG1e6EZUIQI8cE8uPCGV-NHpYLO796FdZNmcPDURGRULGzRrd2U/exec';
+const ADMIN_PASS = '0032';
+const DISCLAIMER_KEY = 'safar_disclaimer_v2';
+
+let allRides = [];
+let currentFilter = 'all';
+let currentRole = 'offer';
+
+// ══════════════════════════════════════════
+// DISCLAIMER — sirf pehli baar
+// ══════════════════════════════════════════
+function checkDisclaimer() {
+  if(!localStorage.getItem(DISCLAIMER_KEY)) {
+    document.getElementById('disclaimerModal').style.display = 'flex';
+  }
+}
+function agreeDisclaimer() {
+  localStorage.setItem(DISCLAIMER_KEY, '1');
+  document.getElementById('disclaimerModal').style.display = 'none';
+}
+
+// ══════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['rides','add','faq'][i]===tab);
+  });
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(tab==='rides') loadRides();
+}
+
+// ══════════════════════════════════════════
+// FAQ TOGGLE
+// ══════════════════════════════════════════
+function toggleFaq(el) {
+  el.classList.toggle('open');
+  const ans = el.nextElementSibling;
+  ans.classList.toggle('open');
+}
+
+// ══════════════════════════════════════════
+// FORM HELPERS
+// ══════════════════════════════════════════
+function toggleCustom(selectId, inputId) {
+  const sel = document.getElementById(selectId);
+  const inp = document.getElementById(inputId);
+  if(sel.value==='__other__') { inp.style.display='block'; inp.focus(); }
+  else { inp.style.display='none'; inp.value=''; }
+}
+function getFieldValue(selectId, inputId) {
+  const sel = document.getElementById(selectId);
+  if(sel.value==='__other__') return document.getElementById(inputId).value.trim();
+  return sel.value;
+}
+function setRole(r) {
+  currentRole = r;
+  document.getElementById('ro').className = 'role-btn'+(r==='offer'?' offer-active':'');
+  document.getElementById('rn').className = 'role-btn'+(r==='need'?' need-active':'');
+  document.getElementById('seatsGroup').style.display = r==='offer'?'block':'none';
+}
+
+// ══════════════════════════════════════════
+// FILTER & SEARCH
+// ══════════════════════════════════════════
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderRides();
+}
+
+// ══════════════════════════════════════════
+// LOAD RIDES — CORS + JSONP fallback
+// ══════════════════════════════════════════
+async function loadRides() {
+  document.getElementById('ridesList').innerHTML = '<div class="loading"><div class="spinner"></div><div class="loading-text">Rides load हो रही हैं...</div></div>';
+  document.getElementById('rideCount').textContent = '...';
+
+  try {
+    const res = await fetch(SCRIPT_URL + '?t=' + Date.now(), { method:'GET', mode:'cors' });
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data = await res.json();
+    if(!data || !data.rides) throw new Error('Bad response');
+    allRides = data.rides || [];
+    renderRides();
+  } catch(e) {
+    console.log('Fetch failed, trying JSONP...', e.message);
+    loadWithJsonp();
+  }
+}
+
+function loadWithJsonp() {
+  const old = document.getElementById('_jsonp');
+  if(old) old.remove();
+  const timer = setTimeout(showError, 8000);
+
+  window.__safar_cb = function(data) {
+    clearTimeout(timer);
+    const s = document.getElementById('_jsonp');
+    if(s) s.remove();
+    if(data && data.rides) { allRides = data.rides; renderRides(); }
+    else showError();
+  };
+
+  const s = document.createElement('script');
+  s.id = '_jsonp';
+  s.src = SCRIPT_URL + '?callback=__safar_cb&t=' + Date.now();
+  s.onerror = () => { clearTimeout(timer); showError(); };
+  document.body.appendChild(s);
+}
+
+function showError() {
+  document.getElementById('ridesList').innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-text">Rides load नहीं हुईं<br><small style="font-size:13px;color:#aaa;">Internet check करो और 🔄 Refresh दबाओ</small></div></div>`;
+  document.getElementById('rideCount').textContent = '0';
+}
+
+// ══════════════════════════════════════════
+// DATE & TIME HELPERS
+// ══════════════════════════════════════════
+function normalizeDate(r) {
+  const raw = String(r.Date || r.date || '').trim();
+  if(/^\d{2}\/\d{2}\/\d{4}$/.test(raw)) {
+    const [dd,mm,yyyy] = raw.split('/');
+    return yyyy+'-'+mm+'-'+dd;
+  }
+  return raw;
+}
+
+function formatDate(d) {
+  if(!d) return '';
+  try {
+    const s = String(d).trim();
+    if(/^\d{2}\/\d{2}\/\d{4}$/.test(s)) {
+      const [dd,mm,yyyy] = s.split('/');
+      return formatDate(yyyy+'-'+mm+'-'+dd);
+    }
+    if(/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+      const todayStr = new Date().toISOString().split('T')[0];
+      const tomorrowStr = new Date(Date.now()+86400000).toISOString().split('T')[0];
+      if(s===todayStr) return '🟢 आज';
+      if(s===tomorrowStr) return '🟡 कल';
+      const [y,m,day] = s.split('-');
+      const months = ['जन','फ़र','मार्च','अप्रैल','मई','जून','जुलाई','अग','सितं','अक्टू','नवं','दिसं'];
+      return parseInt(day)+' '+months[parseInt(m)-1]+' '+y;
+    }
+    const date = new Date(s);
+    if(isNaN(date)) return s;
+    return formatDate(date.toISOString().split('T')[0]);
+  } catch(e) { return String(d); }
+}
+
+function formatTime(t) {
+  if(!t) return '';
+  try {
+    const s = String(t).trim();
+    if(/^\d{1,2}:\d{2}$/.test(s)) {
+      const [hh,mm] = s.split(':').map(Number);
+      const ampm = hh>=12?'PM':'AM';
+      const h = hh%12||12;
+      return h+':'+String(mm).padStart(2,'0')+' '+ampm;
+    }
+    if(/^\d{1,2}:\d{2} (AM|PM)$/i.test(s)) return s;
+    const date = new Date(s);
+    if(isNaN(date)) return s;
+    let h = date.getHours(), m = date.getMinutes();
+    const ampm = h>=12?'PM':'AM';
+    h = h%12||12;
+    return h+':'+String(m).padStart(2,'0')+' '+ampm;
+  } catch(e) { return String(t); }
+}
+
+// ══════════════════════════════════════════
+// RENDER RIDES
+// ══════════════════════════════════════════
+function renderRides() {
+  const todayDate = new Date().toISOString().split('T')[0];
+  const searchVal = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+
+  let list = [...allRides].filter(r => {
+    const d = normalizeDate(r);
+    if(!d) return true;
+    if(/^\d{4}-\d{2}-\d{2}$/.test(d)) return d >= todayDate;
+    try { return new Date(d).toISOString().split('T')[0] >= todayDate; } catch(e) { return true; }
+  });
+
+  if(currentFilter==='offer') list = list.filter(r => { const role=getRole(r); return role==='offer'||role==='driver'; });
+  if(currentFilter==='need')  list = list.filter(r => { const role=getRole(r); return role==='need'||role==='rider'; });
+  if(currentFilter==='today') list = list.filter(r => normalizeDate(r)===todayDate);
+
+  // Search filter
+  if(searchVal) {
+    list = list.filter(r => {
+      const haystack = [r.Naam||r.naam||'', r.From||r.from||'', r.To||r.to||'', r.Note||r.note||'', r['']||''].join(' ').toLowerCase();
+      return haystack.includes(searchVal);
+    });
+  }
+
+  list.reverse();
+  document.getElementById('rideCount').textContent = list.length;
+
+  if(list.length===0) {
+    document.getElementById('ridesList').innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">कोई ride नहीं मिली</div></div>';
+    return;
+  }
+  document.getElementById('ridesList').innerHTML = list.map(r => cardHTML(r)).join('');
+}
+
+function getRole(r) { return (r.Role||r.role||'').toLowerCase(); }
+
+// ══════════════════════════════════════════
+// CARD HTML
+// ══════════════════════════════════════════
+function cardHTML(r) {
+  const naam   = r.Naam  || r.naam  || '';
+  const phone  = String(r.Phone || r.phone || '');
+  const role   = getRole(r);
+  const from   = r.From  || r.from  || '';
+  const to     = r.To    || r.to    || '';
+  const date   = r.Date  || r.date  || '';
+  const time   = r.Time  || r.time  || '';
+  const seats  = r.Seats !== undefined ? r.Seats : (r.seats || '');
+  const note   = r.Note  || r.note  || '';
+  const extras = r['']   || '';
+  const rowIdx = r.rowIndex || '';
+
+  const isOffer   = role==='offer' || role==='driver';
+  const dateLabel = formatDate(date);
+  const timeLabel = formatTime(time);
+  const normDate  = normalizeDate(r);
+  const initials  = (naam||'?').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  const seatsNum  = parseInt(seats)||0;
+  const seatFull  = isOffer && seatsNum===0;
+  // Key uses rowIndex for reliable delete
+  const rideKey   = encodeURIComponent(String(rowIdx)+'|'+phone+'|'+normDate+'|'+naam);
+
+  return `<div class="ride-card" id="card-${rowIdx}">
+    <div class="card-top">
+      <div class="avatar ${isOffer?'':'need'}">${initials}</div>
+      <div>
+        <div class="card-name">${esc(naam||'Unknown')}</div>
+        <div class="card-meta">${isOffer ? '🚗 सीट दे रहे हैं' : '🙋 सीट चाहिए'}</div>
+      </div>
+    </div>
+    <div class="route">
+      <div class="route-row"><div class="dot"></div><span>${esc(from)}</span></div>
+      <div class="route-line"></div>
+      <div class="route-row"><div class="dot to"></div><span>${esc(to)}</span></div>
+    </div>
+    <div class="tags">
+      ${dateLabel ? `<span class="tag">${dateLabel}</span>` : ''}
+      ${timeLabel ? `<span class="tag">🕐 ${timeLabel}</span>` : ''}
+      ${isOffer ? `<span class="tag ${seatsNum>0?'g':'r'}">💺 ${seatsNum>0?seatsNum+' सीट ख़ाली':'Full'}</span>` : ''}
+      ${extras ? `<span class="tag b">⚙️ ${esc(extras)}</span>` : ''}
+    </div>
+    ${note ? `<div class="note-box">📝 ${esc(note)}</div>` : ''}
+    <button class="wa-btn ${seatFull?'full':''}" onclick="${seatFull?'':
+      `contactWA('${phone}','${esc(naam)}','${esc(from)}','${esc(to)}','${date}','${time}')`}">
+      ${seatFull ? '❌ Seats Full' : '💬 WhatsApp पर Contact करो'}
+    </button>
+    ${isOffer ? `<button class="seats-toggle-btn ${seatFull?'seats-open':'seats-full-btn'}" onclick="toggleSeats('${rideKey}')">
+      ${seatFull ? '✅ Seats खोलो' : '🚫 Seats Full करो'}
+    </button>` : ''}
+    <div class="action-row">
+      <button class="share-btn" onclick="shareRide('${esc(naam)}','${esc(from)}','${esc(to)}','${date}','${time}','${seats}','${role}')">📤 Share</button>
+      <button class="delete-btn-sm" onclick="deleteRide('${rideKey}')">🗑️ Delete Ride</button>
+    </div>
+  </div>`;
+}
+
+function esc(s) { return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ══════════════════════════════════════════
+// FIND RIDE BY KEY
+// ══════════════════════════════════════════
+function findRideByKey(key) {
+  const decoded = decodeURIComponent(key);
+  const parts = decoded.split('|');
+  const rowIdx = parseInt(parts[0]);
+  const phone  = parts[1];
+  const date   = parts[2];
+  const naam   = parts[3];
+
+  // Pehle rowIndex se dhundho — sabse reliable
+  let idx = allRides.findIndex(r => r.rowIndex === rowIdx);
+  if(idx !== -1) return idx;
+
+  // Fallback: phone + date + naam
+  return allRides.findIndex(r => {
+    const rPhone = String(r.Phone||r.phone||'');
+    const rNaam  = String(r.Naam||r.naam||'');
+    const rDate  = normalizeDate(r);
+    return rPhone===phone && rDate===date && rNaam===naam;
+  });
+}
+
+// ══════════════════════════════════════════
+// TOGGLE SEATS
+// ══════════════════════════════════════════
+function toggleSeats(rideKey) {
+  const idx = findRideByKey(rideKey);
+  if(idx===-1) return;
+  const ride = allRides[idx];
+  const input = prompt('Seats update करने के लिए:\n👉 अपना WhatsApp नंबर डालो\n👉 या Admin Password डालो');
+  if(!input) return;
+  const rPhone = String(ride.Phone||ride.phone||'');
+  if(input.trim()!==ADMIN_PASS && input.trim()!==rPhone) {
+    alert('❌ गलत नंबर या Password!'); return;
+  }
+  const curSeats = parseInt(ride.Seats||ride.seats||0);
+  const newSeats = curSeats>0 ? 0 : 2;
+  allRides[idx].Seats = newSeats;
+  allRides[idx].seats = newSeats;
+
+  // Sheet mein bhi update karo
+  fetch(SCRIPT_URL, {
+    method:'POST', mode:'no-cors',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({action:'seatFull', rowIndex: ride.rowIndex, seats: newSeats})
+  }).catch(()=>{});
+
+  showToast(newSeats===0 ? '🚫 Seats Full mark ho gayi!' : '✅ Seats open ho gayi!');
+  renderRides();
+}
+
+// ══════════════════════════════════════════
+// DELETE RIDE — rowIndex se Sheet mein bhi delete
+// ══════════════════════════════════════════
+function deleteRide(rideKey) {
+  const idx = findRideByKey(rideKey);
+  if(idx===-1) { showToast('❌ Ride nahi mili!','#E03B3B'); return; }
+  const ride = allRides[idx];
+  const input = prompt('Delete करने के लिए:\n👉 अपना WhatsApp नंबर डालो\n👉 या Admin Password डालो');
+  if(!input) return;
+  const rPhone = String(ride.Phone||ride.phone||'');
+  if(input.trim()!==ADMIN_PASS && input.trim()!==rPhone) {
+    alert('❌ गलत नंबर या Password!'); return;
+  }
+
+  const rowIdx = ride.rowIndex;
+
+  // UI se turant hatao
+  allRides.splice(idx, 1);
+  const cardEl = document.getElementById('card-'+rowIdx);
+  if(cardEl) cardEl.remove();
+  document.getElementById('rideCount').textContent = parseInt(document.getElementById('rideCount').textContent||0) - 1;
+  showToast('✅ Ride delete ho gayi!');
+
+  // Sheet se bhi delete karo — rowIndex se
+  fetch(SCRIPT_URL, {
+    method:'POST', mode:'no-cors',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({action:'delete', rowIndex: rowIdx})
+  }).catch(()=>{});
+}
+
+// ══════════════════════════════════════════
+// SHARE & CONTACT
+// ══════════════════════════════════════════
+function shareRide(naam, from, to, date, time, seats, role) {
+  const d = formatDate(date);
+  const t = formatTime(time);
+  const type = (role==='offer'||role==='driver') ? 'सीट दे रहे हैं 🚗' : 'सीट चाहिए 🙋';
+  const seatsText = (role==='offer'||role==='driver') ? `\n💺 ${seats} सीट ख़ाली` : '';
+  const msg = `🚗 *सफ़र साथी — Kukshi*\n\n👤 ${naam}\n📍 ${from} → ${to}\n📅 ${d} | 🕐 ${t}\n${type}${seatsText}\n\n👇 App खोलो:\nhttps://safarsaathi-kukshi.netlify.app`;
+  if(navigator.share) { navigator.share({ title:'सफ़र साथी', text:msg }); }
+  else { window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank'); }
+}
+
+function contactWA(phone, naam, from, to, date, time) {
+  const d = formatDate(date);
+  const t = formatTime(time);
+  const msg = encodeURIComponent(`नमस्ते ${naam} जी! 🙏\n\nसफ़र साथी App पर देखा कि आप *${from}* से *${to}* जा रहे हैं (${d}, ${t})।\nक्या seat available है?\n\nधन्यवाद 🙂`);
+  window.open(`https://wa.me/91${phone}?text=${msg}`,'_blank');
+}
+
+// ══════════════════════════════════════════
+// SUBMIT RIDE
+// ══════════════════════════════════════════
+async function submitRide() {
+  const naam  = document.getElementById('fName').value.trim();
+  const phone = document.getElementById('fPhone').value.trim();
+  const from  = getFieldValue('fFrom','fFromCustom');
+  const to    = getFieldValue('fTo','fToCustom');
+  const date  = document.getElementById('fDate').value;
+  const time  = document.getElementById('fTime').value;
+  const seats = currentRole==='offer' ? document.getElementById('fSeats').value : '1';
+  const extras = [...document.querySelectorAll('.checkbox-group input:checked')].map(c=>c.value).join(', ');
+
+  if(!naam||!phone||!from||!to||!date||!time) { showToast('⚠️ सभी ज़रूरी जानकारी भरो!','#E03B3B'); return; }
+  if(phone.length!==10||!/^\d+$/.test(phone)) { showToast('⚠️ सही WhatsApp नंबर डालो','#E03B3B'); return; }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = '⏳ Post हो रही है...';
+
+  try {
+    await fetch(SCRIPT_URL, {
+      method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({naam, phone, role:currentRole, from, to, date, time, seats, event:'', note:'', extras})
+    });
+    showToast('✅ Ride post हो गई!');
+    // Form reset
+    ['fName','fPhone','fDate','fTime'].forEach(id => document.getElementById(id).value='');
+    document.getElementById('fFrom').selectedIndex=0;
+    document.getElementById('fTo').selectedIndex=0;
+    document.getElementById('fFromCustom').style.display='none';
+    document.getElementById('fToCustom').style.display='none';
+    document.getElementById('fFromCustom').value='';
+    document.getElementById('fToCustom').value='';
+    document.querySelectorAll('.checkbox-group input').forEach(c => { c.checked=false; c.closest('.cb-label').classList.remove('selected'); });
+    setTimeout(()=>switchTab('rides'), 1200);
+  } catch(e) {
+    showToast('❌ Error आया, फिर try करो','#E03B3B');
+  }
+  btn.disabled=false; btn.textContent='✅ Post करो';
+}
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+let toastTimer;
+function showToast(msg, color) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = color || '#1DB954';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// ══════════════════════════════════════════
+// CHECKBOX TOGGLE
+// ══════════════════════════════════════════
+document.addEventListener('change', function(e) {
+  if(e.target.type==='checkbox' && e.target.closest('.checkbox-group')) {
+    e.target.closest('.cb-label').classList.toggle('selected', e.target.checked);
+  }
+});
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+checkDisclaimer();
+document.getElementById('fDate').value = new Date().toISOString().split('T')[0];
+setRole('offer');
+loadRides();
+</script>
+</body>
+</html>
